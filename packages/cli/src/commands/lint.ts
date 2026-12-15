@@ -15,6 +15,18 @@ import { CLIError } from '../errors';
 
 const formatOptions = Object.values(OutputFormat);
 
+// Formats that emit a self-contained document (JSON, XML, HTML, a Markdown table). Appending
+// any extra text to them on stdout corrupts the document, so the "No results" notice is skipped.
+const DOCUMENT_FORMATS: ReadonlySet<OutputFormat> = new Set([
+  OutputFormat.JSON,
+  OutputFormat.SARIF,
+  OutputFormat.JUNIT,
+  OutputFormat.HTML,
+  OutputFormat.CODE_CLIMATE,
+  OutputFormat.GITLAB,
+  OutputFormat.MARKDOWN,
+]);
+
 const lintCommand: CommandModule = {
   describe: 'lint JSON/YAML documents from files or URLs',
   command: 'lint [documents..]',
@@ -237,7 +249,7 @@ const lintCommand: CommandModule = {
 
       if (linterResult.results.length > 0) {
         process.exit(severeEnoughToFail(linterResult.results, failSeverity) ? 1 : 0);
-      } else if (config.quiet !== true) {
+      } else if (config.quiet !== true && !writesDocumentToStdout(format, output)) {
         const isErrorSeverity = getDiagnosticSeverity(failSeverity) === DiagnosticSeverity.Error;
         process.stdout.write(
           `No results with a severity of '${failSeverity}' ${isErrorSeverity ? '' : 'or higher '}found!\n`,
@@ -317,6 +329,9 @@ const filterResultsBySeverity = (results: IRuleResult[], failSeverity: FailSever
   const diagnosticSeverity = getDiagnosticSeverity(failSeverity);
   return results.filter(r => r.severity <= diagnosticSeverity);
 };
+
+const writesDocumentToStdout = (formats: OutputFormat[], output: ILintConfig['output']): boolean =>
+  formats.some(f => DOCUMENT_FORMATS.has(f) && (output?.[f] ?? '<stdout>') === '<stdout>');
 
 const removeDocumentationUrlFromResults = (results: IRuleResult[]): IRuleResult[] => {
   return results.map(r => ({ ...r, documentationUrl: undefined }));
