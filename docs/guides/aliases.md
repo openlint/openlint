@@ -117,6 +117,25 @@ overrides:
           function: falsy
 ```
 
+### Aliases and Extended Rulesets
+
+A rule that you inherit through `extends` keeps the aliases of the ruleset that defines it. This also applies when you change only its severity, and when your ruleset declares an alias of the same name.
+
+When your ruleset redefines an inherited rule, the alias references in the new `given` resolve against the aliases of your ruleset. Your ruleset must declare these aliases. When an override redefines the rule, they resolve against the aliases of your ruleset and of the overrides that apply to the document.
+
+```yaml
+extends: ./base.yaml # defines `base-rule` with `given: "#Subject"`, and `Subject` as `$.info`
+aliases:
+  Subject:
+    - $.contact
+rules:
+  base-rule:
+    given: "#Subject" # selects `$.contact`
+    then:
+      field: title
+      function: truthy
+```
+
 ### Common Aliases
 
 Here's a reference list of common aliases you can implement to target specific parts of an OpenAPI ruleset.
