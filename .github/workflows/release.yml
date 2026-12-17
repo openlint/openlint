@@ -1,7 +1,8 @@
 name: Release
+# Releases are deliberate: run this workflow by hand from the Actions tab
+# (dry run first). Merging to main only runs the tests (main.yml).
+# Keep this file's name: npm trusted publishing is tied to it.
 on:
-  push:
-    branches: [main]
   workflow_dispatch:
     inputs:
       dry-run:
