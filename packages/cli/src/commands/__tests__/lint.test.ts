@@ -272,6 +272,54 @@ describe('lint', () => {
     expect(process.stderr.write).nthCalledWith(6, `Error #3: ${chalk.red('original exception')}\n`);
   });
 
+  describe('when there are no results', () => {
+    const doc = './__fixtures__/empty-oas2-document.json';
+    const notice = "No results with a severity of 'error' found!\n";
+
+    beforeEach(() => {
+      vi.mocked(lint).mockResolvedValue({ results: [], resolvedRuleset: {} as Ruleset });
+      vi.mocked(process.stdout.write).mockClear();
+    });
+
+    it.each(['stylish', 'pretty', 'text', 'teamcity', 'github-actions'])(
+      'prints a notice to stdout after %s output',
+      async format => {
+        await run(`lint -f ${format} ${doc}`);
+        expect(process.stdout.write).toHaveBeenCalledWith(notice);
+      },
+    );
+
+    it.each(['json', 'sarif', 'junit', 'html', 'code-climate', 'gitlab', 'markdown'])(
+      'does not append a notice to %s written to stdout (#37)',
+      async format => {
+        await run(`lint -f ${format} ${doc}`);
+        expect(writeOutput).toHaveBeenCalledWith('<formatted output>', '<stdout>');
+        expect(process.stdout.write).not.toHaveBeenCalled();
+      },
+    );
+
+    it('does not print a notice when a document format shares stdout with a file output', async () => {
+      await run(`lint -f json -f stylish --output.stylish results.txt ${doc}`);
+      expect(writeOutput).toHaveBeenCalledWith('<formatted output>', '<stdout>');
+      expect(process.stdout.write).not.toHaveBeenCalled();
+    });
+
+    it('prints a notice to stdout when the document format is written to a file', async () => {
+      await run(`lint -f json -o results.json ${doc}`);
+      expect(process.stdout.write).toHaveBeenCalledWith(notice);
+    });
+
+    it('prints a notice to stdout when stylish goes to stdout and the document format to a file', async () => {
+      await run(`lint -f stylish -f json --output.json results.json ${doc}`);
+      expect(process.stdout.write).toHaveBeenCalledWith(notice);
+    });
+
+    it('does not print a notice with --quiet', async () => {
+      await run(`lint --quiet ${doc}`);
+      expect(process.stdout.write).not.toHaveBeenCalled();
+    });
+  });
+
   it('writes output for dashed formats via --output.<format> (#2926)', async () => {
     await run(
       `lint --format github-actions --format code-climate --output.github-actions ga.txt --output.code-climate cc.json ./__fixtures__/empty-oas2-document.json`,
