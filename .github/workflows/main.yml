@@ -1,0 +1,13 @@
+name: Main
+# Runs the tests on every merge to main. Releasing is a separate, manual step (release.yml).
+on:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  run-tests:
+    name: Commit
+    uses: ./.github/workflows/commit.yml
