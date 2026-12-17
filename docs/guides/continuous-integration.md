@@ -8,7 +8,7 @@ OpenLint runs in CI the do-it-yourself way: install Node.js and run the `openlin
 
 |                                                                  | Status                                                                                                                                                               |
 | ---------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| npm package [`openlint`](https://www.npmjs.com/package/openlint) | Published. Needs Node.js 22, or 24 and later.                                                                                                                        |
+| npm package [`openlint`](https://www.npmjs.com/package/openlint) | Published. Needs Node.js 22 or later.                                                                                                                                |
 | Docker image                                                     | None published. The repository has a [`Dockerfile`](https://github.com/openlint/openlint/blob/main/Dockerfile) you can build yourself (see [Docker](#docker) below). |
 | GitHub Action                                                    | None. Run the npm package in a workflow step instead (see [GitHub Actions](#github-actions) below).                                                                  |
 | Plugins or orbs for other CI services                            | None. Each example below is plain configuration.                                                                                                                     |
