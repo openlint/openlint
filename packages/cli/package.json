@@ -6,7 +6,7 @@
   "author": "OpenLint <info@openlint.org>",
   "bin": "./dist/index.js",
   "engines": {
-    "node": "^22.0 || >= 24.0"
+    "node": ">= 22.0"
   },
   "license": "Apache-2.0",
   "main": "dist/index.js",

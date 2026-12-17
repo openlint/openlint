@@ -32,7 +32,7 @@
     }
   },
   "engines": {
-    "node": "^22.0 || >= 24.0"
+    "node": ">= 22.0"
   },
   "dependencies": {
     "@openlint/openlint-parsers": "^1.0.0",
