@@ -1,3 +1,10 @@
+# @openlint/openlint-core [0.2.0](https://github.com/openlint/openlint/compare/@openlint/openlint-core@0.1.1...@openlint/openlint-core@0.2.0) (2026-12-17)
+
+
+### Features
+
+* **core:** resolve a redefined rule's aliases against the redefining ruleset ([#57](https://github.com/openlint/openlint/issues/57)) ([206b118](https://github.com/openlint/openlint/commit/206b118792e0b02a68bf376a869dc09ee9ea4c6d)), closes [stoplightio/spectral#3089](https://github.com/stoplightio/spectral/issues/3089) [openlint/spec#39](https://github.com/openlint/spec/issues/39) [#56](https://github.com/openlint/openlint/issues/56)
+
 ## @openlint/openlint-core [0.1.1](https://github.com/openlint/openlint/compare/@openlint/openlint-core@0.1.0...@openlint/openlint-core@0.1.1) (2026-10-27)
 
 
