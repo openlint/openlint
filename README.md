@@ -43,13 +43,12 @@ There are also [additional installation options](https://docs.openlint.org/getti
 
 ### Docker
 
-There's no published image yet. Build one from the [Dockerfile](Dockerfile) in this repository:
+There's no published image yet. Run the npm package in a Node.js image instead:
 
 <!-- make sure to update the value of `--ruleset` according to the actual location of your ruleset -->
 
 ```bash
-docker build --build-arg NODE_VERSION=$(cat .nvmrc) -t openlint .
-docker run --rm -it -v $(pwd):/tmp openlint lint --ruleset "/tmp/.openlint.yaml" "/tmp/file.yaml"
+docker run --rm -it -v $(pwd):/tmp -w /tmp node:22-alpine npx -y openlint@1 lint --ruleset .openlint.yaml file.yaml
 ```
 
 ## 💻 Usage
