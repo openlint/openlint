@@ -15,7 +15,7 @@ flowchart TD
     Dry --> Run["Run Release"]
     Run --> MSR["multi-semantic-release<br/>one pass per package in packages/*"]
     MSR --> NPM["npm, by trusted publishing"]
-    MSR --> GH["Git tag per package"]
+    MSR --> GH["Git tag and GitHub release<br/>per package"]
     MSR --> Back["chore(release) commit to main<br/>versions and CHANGELOG.md [skip ci]"]
 ```
 
@@ -36,17 +36,17 @@ For each package it releases, it:
 
 1. writes the version into `src/version.ts` (`scripts/inline-version.mjs`; the CLI prints it with `--version`)
 2. publishes to npm with provenance, by [trusted publishing](https://docs.npmjs.com/trusted-publishers) from `release.yml`, with no npm token
-3. tags `<package>@<version>`
+3. tags `<package>@<version>` and creates a GitHub release with the notes
 4. commits the new versions and `CHANGELOG.md` back to `main` as `chore(release): … [skip ci]`, with the release GitHub App's token
 
-Our patch to `@semantic-release/github` (`patches/`) removes the plugin's `publish` step, which would create GitHub releases, and limits its success comments to pull requests and issues whose commits name the package being released. When upgrading that plugin, regenerate the patch (see #58).
+Our patch to `@semantic-release/github` (`patches/`) limits its success comments to pull requests and issues whose commits are scoped to the package being released, such as `feat(core):`, so releasing one package doesn't comment on another's pull requests. A `resolutions` entry keeps a single copy of the plugin, so the patched one is the one `semantic-release` loads (#64). When upgrading the plugin, update both and regenerate the patch.
 
 ## Cutting a release
 
 1. Check what's on `main` since the last release: `git log <package>@<version>..main -- packages/<name>`.
 2. In **Actions → Release → Run workflow**, tick **dry run** and run it. The log lists each package's next version, or "no relevant changes".
 3. If that's the release you planned, run it again without dry run.
-4. Check npm (`npm view <package> version`) and the tags, and note the release in the changelog on openlint.org.
+4. Check npm (`npm view <package> version`) and its GitHub release, and note the release in the changelog on openlint.org.
 
 ## Keep in mind
 
