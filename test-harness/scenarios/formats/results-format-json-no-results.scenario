@@ -1,0 +1,29 @@
+====test====
+Valid document outputs only valid JSON with --format=json
+====document====
+---
+info:
+  version: 1.0.0
+  title: OpenLint
+  contact:
+    name: fred
+====asset:ruleset.json====
+{
+  "rules": {
+    "info-contact": {
+      "description": "Info object must have a \"contact\" object.",
+      "given": "$",
+      "severity": "error",
+      "then": {
+        "field": "info.contact",
+        "function": "truthy"
+      }
+    }
+  }
+}
+====command====
+{bin} lint {document} --format=json --ruleset "{asset:ruleset.json}"
+====status====
+0
+====stdout====
+[]

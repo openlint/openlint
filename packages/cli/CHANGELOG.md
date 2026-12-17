@@ -1,3 +1,10 @@
+## openlint [1.3.1](https://github.com/openlint/openlint/compare/openlint@1.3.0...openlint@1.3.1) (2026-12-17)
+
+
+### Bug Fixes
+
+* **cli:** keep document output valid on a clean run ([#54](https://github.com/openlint/openlint/issues/54)) ([3cd5f8e](https://github.com/openlint/openlint/commit/3cd5f8e51e877b5773f708d6b19a678bea8fd0ba)), closes [#37](https://github.com/openlint/openlint/issues/37)
+
 # openlint [1.3.0](https://github.com/openlint/openlint/compare/openlint@1.2.0...openlint@1.3.0) (2026-11-17)
 
 
