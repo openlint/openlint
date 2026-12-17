@@ -1,0 +1,57 @@
+name: Conformance pin
+# Moves conformance/spec.json to the latest commit on openlint/spec main, in one open pull request.
+on:
+  schedule:
+  - cron: '17 6 * * *'
+  workflow_dispatch:
+permissions:
+  contents: write
+  pull-requests: write
+concurrency:
+  group: conformance-pin
+jobs:
+  move-pin:
+    runs-on: ubuntu-latest
+    env:
+      BRANCH: conformance/spec-pin
+      # Pull requests opened with GITHUB_TOKEN don't trigger CI, so a token from
+      # an app or bot account is needed for the Commit workflow to run on the pin PR.
+      GH_TOKEN: ${{ secrets.CONFORMANCE_PIN_TOKEN || github.token }}
+    steps:
+    - name: Checkout code
+      uses: actions/checkout@v7.0.1
+      with:
+        token: ${{ secrets.CONFORMANCE_PIN_TOKEN || github.token }}
+    - name: Compare the pin with spec main
+      id: spec
+      run: |-
+        latest=$(gh api repos/openlint/spec/commits/main --jq .sha)
+        current=$(node -p "require('./conformance/spec.json').commit")
+        echo "latest=$latest" >> "$GITHUB_OUTPUT"
+        echo "short=${latest:0:7}" >> "$GITHUB_OUTPUT"
+        if [ "$latest" = "$current" ]; then echo "moved=false" >> "$GITHUB_OUTPUT"; else echo "moved=true" >> "$GITHUB_OUTPUT"; fi
+    - name: Update the pin pull request
+      if: steps.spec.outputs.moved == 'true'
+      env:
+        LATEST: ${{ steps.spec.outputs.latest }}
+        SHORT: ${{ steps.spec.outputs.short }}
+      run: |-
+        node -e '
+          const fs = require("fs");
+          const pin = JSON.parse(fs.readFileSync("conformance/spec.json", "utf8"));
+          pin.commit = process.env.LATEST;
+          fs.writeFileSync("conformance/spec.json", JSON.stringify(pin, null, 2) + "\n");
+        '
+        git config user.name "github-actions[bot]"
+        git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+        git checkout -B "$BRANCH"
+        git add conformance/spec.json
+        git commit -m "chore(repo): move the conformance spec pin to openlint/spec@$SHORT"
+        git push --force origin "$BRANCH"
+        body="Moves the conformance tests to [openlint/spec@$SHORT](https://github.com/openlint/spec/commit/$LATEST). If CI fails, fix OpenLint, or list the failing tests in \`conformance/known-failures.json\` with an issue for each. See [conformance/README.md](https://github.com/${{ github.repository }}/blob/main/conformance/README.md)."
+        title="chore(repo): move the conformance spec pin to openlint/spec@$SHORT"
+        if [ -n "$(gh pr list --head "$BRANCH" --state open --json number --jq '.[].number')" ]; then
+          gh pr edit "$BRANCH" --title "$title" --body "$body"
+        else
+          gh pr create --head "$BRANCH" --base main --title "$title" --body "$body"
+        fi

@@ -61,6 +61,46 @@ jobs:
       with:
         os: "linux"
         node-version: "${{ matrix.node-version }}"
+  conformance:
+    needs: read-node-version
+    runs-on: ubuntu-latest
+    container:
+      image: node:${{ needs.read-node-version.outputs.version }}
+      options: --user root
+    steps:
+    - name: Checkout code
+      uses: actions/checkout@v7.0.1
+      with:
+        fetch-depth: 1
+    - name: Mark repo as safe for Git
+      run: git config --global --add safe.directory /__w/openlint/openlint
+    - name: Cached dependencies
+      uses: "./.github/actions/cached-dependencies"
+    - name: Build
+      run: yarn build
+      shell: bash
+    - name: Read the spec pin
+      id: pin
+      run: |-
+        echo "commit=$(node -p "require('./conformance/spec.json').commit")" >> "$GITHUB_OUTPUT"
+        echo "runner=$(node -p "require('./conformance/spec.json').runner")" >> "$GITHUB_OUTPUT"
+      shell: bash
+    - name: Checkout the pinned spec
+      uses: actions/checkout@v7.0.1
+      with:
+        repository: openlint/spec
+        ref: ${{ steps.pin.outputs.commit }}
+        path: .conformance-spec
+        fetch-depth: 1
+    - name: Run the conformance tests
+      run: >-
+        npx --yes @openlint/conformance@${{ steps.pin.outputs.runner }}
+        .conformance-spec/v1/conformance
+        --linter "node $GITHUB_WORKSPACE/packages/cli/dist/index.js lint -r {ruleset} -f json {document}"
+        --known-failures conformance/known-failures.json
+        --registry https://spec.openlint.org/v1/draft/requirements.json
+        --timeout 20
+      shell: bash
   # Skip testing windows at all until fixed
   # test-windows:
   #   if: github.ref == 'refs/heads/main'
