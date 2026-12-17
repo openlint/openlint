@@ -5,10 +5,18 @@ import * as parsers from '@openlint/openlint-parsers';
 import * as refResolver from '@openlint/openlint-ref-resolver';
 import * as rulesets from '@openlint/openlint-rulesets';
 import * as runtime from '@openlint/openlint-runtime';
+import * as rulesetArazzo from '@openlint/ruleset-arazzo';
+import * as rulesetAsyncapi from '@openlint/ruleset-asyncapi';
+import * as rulesetOpenapi from '@openlint/ruleset-openapi';
+import * as rulesetSpectralArazzo from '@openlint/ruleset-spectral-arazzo';
+import * as rulesetSpectralAsyncapi from '@openlint/ruleset-spectral-asyncapi';
+import * as rulesetSpectralOas from '@openlint/ruleset-spectral-oas';
 import type { Plugin, InputOptions } from 'rollup';
 
 type Module = 'core' | 'formats' | 'functions' | 'parsers' | 'ref-resolver' | 'rulesets' | 'runtime';
-type GlobalModules = Record<`@openlint/openlint-${Module}`, string>;
+// The ruleset packages the migrator maps `openlint:*` and `spectral:*` aliases to (#53).
+type RulesetModule = 'arazzo' | 'asyncapi' | 'openapi' | 'spectral-arazzo' | 'spectral-asyncapi' | 'spectral-oas';
+type GlobalModules = Record<`@openlint/openlint-${Module}` | `@openlint/ruleset-${RulesetModule}`, string>;
 type Overrides = Record<keyof GlobalModules, Record<string, unknown>>;
 
 const NAME = '@openlint-openlint/builtins';
@@ -31,7 +39,9 @@ function registerModule(
   const m = `globalThis[Symbol.for('${NAME}')]['${instanceId}']['${id}']`;
   let code = '';
   for (const member of Object.keys(members)) {
-    code += `export const ${member} = ${m}['${member}'];\n`;
+    // `default` can't be declared with `export const`; the ruleset packages have one.
+    code +=
+      member === 'default' ? `export default ${m}['default'];\n` : `export const ${member} = ${m}['${member}'];\n`;
   }
 
   return [id, code];
@@ -48,6 +58,12 @@ export const builtins = (overrides: Partial<Overrides> = {}): Plugin => {
     registerModule(instanceId, '@openlint/openlint-ref-resolver', refResolver, overrides),
     registerModule(instanceId, '@openlint/openlint-rulesets', rulesets, overrides),
     registerModule(instanceId, '@openlint/openlint-runtime', runtime, overrides),
+    registerModule(instanceId, '@openlint/ruleset-arazzo', rulesetArazzo, overrides),
+    registerModule(instanceId, '@openlint/ruleset-asyncapi', rulesetAsyncapi, overrides),
+    registerModule(instanceId, '@openlint/ruleset-openapi', rulesetOpenapi, overrides),
+    registerModule(instanceId, '@openlint/ruleset-spectral-arazzo', rulesetSpectralArazzo, overrides),
+    registerModule(instanceId, '@openlint/ruleset-spectral-asyncapi', rulesetSpectralAsyncapi, overrides),
+    registerModule(instanceId, '@openlint/ruleset-spectral-oas', rulesetSpectralOas, overrides),
   ]) as GlobalModules;
 
   return {

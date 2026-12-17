@@ -41,6 +41,33 @@ describe('Builtins Plugin', () => {
       .mockReturnValueOnce(0.5647855410879519);
   });
 
+  // #53: the six ruleset packages each have a named export and a `default` export.
+  it.each([
+    ['@openlint/ruleset-openapi', 'oas'],
+    ['@openlint/ruleset-asyncapi', 'asyncapi'],
+    ['@openlint/ruleset-arazzo', 'arazzo'],
+    ['@openlint/ruleset-spectral-oas', 'oas'],
+    ['@openlint/ruleset-spectral-asyncapi', 'asyncapi'],
+    ['@openlint/ruleset-spectral-arazzo', 'arazzo'],
+  ])('bundles %s, named and default exports', async (id, member) => {
+    serveAssets({
+      '/tmp/input.js': `import ruleset, { ${member} } from '${id}';
+
+export default {
+  extends: [ruleset, ${member}],
+};`,
+    });
+
+    const code = await bundleRuleset('/tmp/input.js', {
+      format: 'esm',
+      target: 'runtime',
+      plugins: [builtins(), virtualFs(io)],
+    });
+
+    expect(code).toContain(`['${id}']['default']`);
+    expect(code).toContain(`['${id}']['${member}']`);
+  });
+
   describe.each<BundleOptions['target']>(['browser', 'node', 'runtime'])('given %s target', target => {
     it('should inline builtin packages & expose them to the runtime', async () => {
       serveAssets({
