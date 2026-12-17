@@ -39,7 +39,9 @@ function registerModule(
   const m = `globalThis[Symbol.for('${NAME}')]['${instanceId}']['${id}']`;
   let code = '';
   for (const member of Object.keys(members)) {
-    code += `export const ${member} = ${m}['${member}'];\n`;
+    // `default` can't be declared with `export const`; the ruleset packages have one.
+    code +=
+      member === 'default' ? `export default ${m}['default'];\n` : `export const ${member} = ${m}['${member}'];\n`;
   }
 
   return [id, code];
