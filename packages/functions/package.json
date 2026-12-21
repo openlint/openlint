@@ -16,7 +16,7 @@
   ],
   "types": "dist/index.d.ts",
   "engines": {
-    "node": "^22.0 || >= 24.0"
+    "node": ">= 22.0"
   },
   "dependencies": {
     "@openlint/openlint-core": "0.x",
