@@ -11,7 +11,7 @@ export type Options = {
 
 const compare = (a: unknown, b: unknown): number => {
   if ((typeof a === 'number' || Number.isNaN(Number(a))) && (typeof b === 'number' || !Number.isNaN(Number(b)))) {
-    return Math.min(1, Math.max(-1, Number(a) - Number(b)));
+    return Math.sign(Number(a) - Number(b));
   }
 
   if (typeof a !== 'string' || typeof b !== 'string') {
@@ -67,7 +67,7 @@ export default createRulesetFunction<Record<string, unknown> | unknown[], Option
     if (keyedBy !== void 0) {
       const _targetArray: (string | number)[] = [];
       for (const item of targetArray) {
-        if (!isObject(item)) {
+        if (!isObject(item) || Array.isArray(item)) {
           return [
             {
               message: '#{{print("property")}}must be an object',
