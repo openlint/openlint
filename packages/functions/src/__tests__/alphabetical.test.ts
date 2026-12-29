@@ -67,6 +67,26 @@ describe('Core Functions / Alphabetical', () => {
       ]);
     });
 
+    it('given numbers whose difference is smaller than 1 and out of order, should return an error message', async () => {
+      expect(await runAlphabetical([1.5, 1])).toEqual([
+        {
+          message: '1.5 must be placed after 1',
+          path: ['0'],
+        },
+      ]);
+      expect(await runAlphabetical([1.5, '1'])).toEqual([
+        {
+          message: '1.5 must be placed after "1"',
+          path: ['0'],
+        },
+      ]);
+    });
+
+    it('given numbers whose difference is smaller than 1 and in order, should return no error message', async () => {
+      expect(await runAlphabetical([1, 1.5])).toEqual([]);
+      expect(await runAlphabetical([1.5, 1.5])).toEqual([]);
+    });
+
     it('given an array of objects should return an error', async () => {
       expect(await runAlphabetical([{ a: '10' }, { b: '1' }])).toEqual([
         {
@@ -98,6 +118,15 @@ describe('Core Functions / Alphabetical', () => {
 
     it('given an array of objects with sorted prop values should not return an error', async () => {
       expect(await runAlphabetical([{ a: '1' }, { a: '2' }, { a: '2' }], { keyedBy: 'a' })).toEqual([]);
+    });
+
+    it('given an array containing arrays with keyedBy, should return an error message', async () => {
+      expect(await runAlphabetical([[1], [1, 2]], { keyedBy: 'length' })).toEqual([
+        {
+          message: 'The document must be an object',
+          path: [],
+        },
+      ]);
     });
 
     it('given an array of primitives, should return an error message ', async () => {
